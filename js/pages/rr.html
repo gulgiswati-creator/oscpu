@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Round Robin - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-sync-alt"></i> Round Robin
+            </h1>
+            <div class="algorithm-badge">Preemptive • Time Quantum</div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="explanation-card">
+                <h3><i class="fas fa-lightbulb"></i> How Round Robin Works</h3>
+                <p>Each process gets a fixed time slice (quantum). Processes are executed in circular order. If a process doesn't complete in its quantum, it's moved to the back of the queue.</p>
+                <div class="quantum-demo">
+                    <div class="demo-title">Time Quantum Example:</div>
+                    <div class="demo-visual">
+                        <div class="quantum-circle">
+                            <div class="process-in-circle">P1</div>
+                            <div class="process-in-circle">P2</div>
+                            <div class="process-in-circle">P3</div>
+                            <div class="process-in-circle">P4</div>
+                        </div>
+                        <div class="quantum-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quantum-config">
+                <h3><i class="fas fa-cog"></i> Quantum Configuration</h3>
+                <div class="quantum-controls">
+                    <div class="quantum-slider">
+                        <label>Time Quantum (ms):</label>
+                        <input type="range" id="quantum-slider" min="1" max="10" value="2">
+                        <span id="quantum-value">2</span>
+                    </div>
+                    <div class="quantum-presets">
+                        <button class="quantum-preset" data-quantum="1">Very Short (1)</button>
+                        <button class="quantum-preset active" data-quantum="2">Short (2)</button>
+                        <button class="quantum-preset" data-quantum="4">Medium (4)</button>
+                        <button class="quantum-preset" data-quantum="6">Long (6)</button>
+                        <button class="quantum-preset" data-quantum="10">Very Long (10)</button>
+                    </div>
+                </div>
+                <div class="quantum-tip">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Short quantum → More context switches, better response time<br>
+                    Long quantum → Fewer context switches, lower overhead</p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h3><i class="fas fa-edit"></i> Input Processes</h3>
+                <div class="input-controls">
+                    <button id="add-process" class="btn btn-primary" onclick="addProcessInput()">
+                        <i class="fas fa-plus"></i> Add Process
+                    </button>
+                    <button id="generate-interactive" class="btn btn-secondary">
+                        <i class="fas fa-users"></i> Interactive Workload
+                    </button>
+                    <button id="clear-all" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="process-list" class="process-list">
+                    <!-- Process inputs will be added here -->
+                </div>
+            </div>
+
+            <div class="simulation-controls">
+                <h3><i class="fas fa-play-circle"></i> Simulation</h3>
+                <div class="simulation-options">
+                    <div class="option-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="show-context-switches" checked>
+                            <span>Show Context Switches</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="show-queue" checked>
+                            <span>Show Ready Queue</span>
+                        </label>
+                    </div>
+                    <div class="simulation-buttons">
+                        <button id="simulate" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play"></i> Run Round Robin
+                        </button>
+                        <button id="pause" class="btn btn-warning">
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button id="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <div class="visualization-header">
+                    <h3><i class="fas fa-chart-bar"></i> Round Robin Visualization</h3>
+                    <div class="context-switch-counter">
+                        <span>Context Switches: </span>
+                        <strong id="context-switch-count">0</strong>
+                    </div>
+                </div>
+                
+                <div class="visualization-grid">
+                    <div class="gantt-container">
+                        <h4>Gantt Chart</h4>
+                        <div id="gantt-chart" class="gantt-chart">
+                            <!-- Gantt chart will appear here -->
+                        </div>
+                    </div>
+                    
+                    <div class="queue-container">
+                        <h4>Ready Queue</h4>
+                        <div id="ready-queue" class="ready-queue">
+                            <div class="queue-item" data-process="1">P1</div>
+                            <div class="queue-item" data-process="2">P2</div>
+                            <div class="queue-item" data-process="3">P3</div>
+                        </div>
+                        <div class="queue-stats">
+                            <div>Queue Length: <span id="queue-length">3</span></div>
+                            <div>Avg Queue Time: <span id="avg-queue-time">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="time-quantum-analysis">
+                <h3><i class="fas fa-chart-line"></i> Quantum Analysis</h3>
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>Response Time vs Quantum</h4>
+                        <div class="chart-container">
+                            <canvas id="response-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="analysis-card">
+                        <h4>Context Switches vs Quantum</h4>
+                        <div class="chart-container">
+                            <canvas id="context-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="analysis-conclusion" id="optimal-quantum">
+                    <i class="fas fa-bullseye"></i>
+                    <div>
+                        <strong>Optimal Quantum:</strong> 
+                        <span id="optimal-value">Calculating...</span>
+                        <p id="optimal-explanation"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-section">
+                <h3><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4><i class="fas fa-clock"></i> Avg Response Time</h4>
+                        <div id="avg-response" class="metric-value">0.00</div>
+                        <div class="metric-change">Critical for interactive systems</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-exchange-alt"></i> Context Switches</h4>
+                        <div id="context-switches" class="metric-value">0</div>
+                        <div class="metric-change">Overhead indicator</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-tachometer-alt"></i> Throughput</h4>
+                        <div id="throughput" class="metric-value">0.00</div>
+                        <div class="metric-change">Processes/time unit</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-percentage"></i> CPU Efficiency</h4>
+                        <div id="cpu-efficiency" class="metric-value">0%</div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Round Robin</h4>
+                    <p>Most common in interactive systems</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Optimal Quantum</h4>
+                    <p>Typically 10-100 ms in real systems</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Use Cases</h4>
+                    <p>Time-sharing systems, interactive applications</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/visualizer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVisualizer();
+            setupRRPage();
+            initializeQuantumCharts();
+        });
+
+        function setupRRPage() {
+            // Add initial processes
+            for (let i = 0; i < 3; i++) {
+                addProcessInput();
+            }
+
+            // Setup quantum slider
+            const quantumSlider = document.getElementById('quantum-slider');
+            const quantumValue = document.getElementById('quantum-value');
+            
+            quantumSlider.addEventListener('input', function(e) {
+                quantumValue.textContent = e.target.value;
+            });
+
+            // Setup quantum presets
+            document.querySelectorAll('.quantum-preset').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.quantum-preset').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const quantum = this.dataset.quantum;
+                    quantumSlider.value = quantum;
+                    quantumValue.textContent = quantum;
+                });
+            });
+
+            // Generate interactive workload
+            document.getElementById('generate-interactive').addEventListener('click', generateInteractiveWorkload);
+        }
+
+        function generateInteractiveWorkload() {
+            clearAllProcesses();
+            const processes = [
+                {arrival: 0, burst: 6},   // CPU-bound
+                {arrival: 1, burst: 3},   // Interactive
+                {arrival: 2, burst: 8},   // CPU-bound
+                {arrival: 4, burst: 2},   // Short job
+                {arrival: 5, burst: 4}    // Medium job
+            ];
+            
+            processes.forEach((p, i) => {
+                addProcessInput();
+                const items = document.querySelectorAll('.process-item');
+                const lastItem = items[items.length - 1];
+                lastItem.querySelector('.arrival-time').value = p.arrival;
+                lastItem.querySelector('.burst-time').value = p.burst;
+            });
+        }
+
+        function clearAllProcesses() {
+            const processList = document.getElementById('process-list');
+            processList.innerHTML = '';
+            processCount = 0;
+        }
+
+        function initializeQuantumCharts() {
+            // Response Time Chart
+            const responseCtx = document.getElementById('response-chart').getContext('2d');
+            new Chart(responseCtx, {
+                type: 'line',
+                data: {
+                    labels: [1, 2, 4, 6, 8, 10],
+                    datasets: [{
+                        label: 'Response Time',
+                        data: [8.4, 7.2, 8.8, 10.2, 11.5, 12.8],
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Lower is better'
+                        }
+                    }
+                }
+            });
+
+            // Context Switches Chart
+            const contextCtx = document.getElementById('context-chart').getContext('2d');
+            new Chart(contextCtx, {
+                type: 'bar',
+                data: {
+                    labels: [1, 2, 4, 6, 8, 10],
+                    datasets: [{
+                        label: 'Context Switches',
+                        data: [28, 14, 7, 5, 4, 3],
+                        backgroundColor: '#f72585'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Lower reduces overhead'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

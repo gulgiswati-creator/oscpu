@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Scheduler - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Particle Background -->
+        <div id="particles-container" class="particles-container"></div>
+        
+        <header class="page-header ai-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title ai-title">
+                <i class="fas fa-robot"></i> AI-Powered Reinforcement Learning Scheduler
+            </h1>
+            <div class="ai-status" id="ai-status">
+                <i class="fas fa-spinner fa-spin"></i> Initializing AI...
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- AI Introduction -->
+            <div class="ai-intro-section">
+                <div class="ai-intro-card">
+                    <div class="ai-brain">
+                        <i class="fas fa-brain fa-4x"></i>
+                    </div>
+                    <div class="ai-intro-text">
+                        <h2>Reinforcement Learning Scheduler</h2>
+                        <p>Our AI learns which scheduling algorithm works best for different workloads through continuous training and adaptation.</p>
+                        <div class="ai-badges">
+                            <span class="ai-badge"><i class="fas fa-graduation-cap"></i> Self-learning</span>
+                            <span class="ai-badge"><i class="fas fa-bolt"></i> Adaptive</span>
+                            <span class="ai-badge"><i class="fas fa-chart-line"></i> Optimized</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Neural Network Visualization -->
+            <div class="neural-network-section">
+                <h3><i class="fas fa-project-diagram"></i> Neural Network Architecture</h3>
+                <div class="nn-visualization">
+                    <div class="nn-layer input-layer">
+                        <h4>Input Layer</h4>
+                        <div class="neurons">
+                            <div class="neuron" data-feature="Avg Burst Time"></div>
+                            <div class="neuron" data-feature="Burst Time Std"></div>
+                            <div class="neuron" data-feature="Arrival Pattern"></div>
+                            <div class="neuron" data-feature="Process Count"></div>
+                            <div class="neuron" data-feature="Max Burst"></div>
+                            <div class="neuron" data-feature="Min Burst"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="nn-connections">
+                        <div class="connection active"></div>
+                        <div class="connection"></div>
+                        <div class="connection active"></div>
+                    </div>
+                    
+                    <div class="nn-layer hidden-layer">
+                        <h4>Hidden Layer (24 neurons)</h4>
+                        <div class="neurons">
+                            <div class="neuron active"></div>
+                            <div class="neuron"></div>
+                            <div class="neuron active"></div>
+                            <div class="neuron"></div>
+                            <div class="neuron active"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="nn-connections">
+                        <div class="connection"></div>
+                        <div class="connection active"></div>
+                        <div class="connection"></div>
+                    </div>
+                    
+                    <div class="nn-layer output-layer">
+                        <h4>Output Layer</h4>
+                        <div class="neurons">
+                            <div class="neuron" data-algorithm="FCFS">
+                                <span>FCFS</span>
+                            </div>
+                            <div class="neuron active" data-algorithm="SJF">
+                                <span>SJF</span>
+                            </div>
+                            <div class="neuron" data-algorithm="RR">
+                                <span>RR</span>
+                            </div>
+                            <div class="neuron" data-algorithm="Priority">
+                                <span>Priority</span>
+                            </div>
+                            <div class="neuron" data-algorithm="SRTF">
+                                <span>SRTF</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nn-description">
+                    <p>Our DQN (Deep Q-Network) learns to map workload characteristics to optimal scheduling algorithms through trial and error.</p>
+                </div>
+            </div>
+
+            <!-- Training Section -->
+            <div class="training-section">
+                <h3><i class="fas fa-graduation-cap"></i> AI Training</h3>
+                <div class="training-controls">
+                    <div class="training-stats">
+                        <div class="stat">
+                            <span>Training Epochs:</span>
+                            <strong id="training-epochs">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Learning Rate:</span>
+                            <strong id="learning-rate-value">0.001</strong>
+                        </div>
+                        <div class="stat">
+                            <span>AI Performance:</span>
+                            <strong id="ai-performance">0.000</strong>
+                        </div>
+                        <div class="stat">
+                            <span>Training Progress:</span>
+                            <div class="progress">
+                                <div class="progress-bar" id="training-progress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="training-buttons">
+                        <button id="train-ai" class="btn btn-primary btn-ai">
+                            <i class="fas fa-brain"></i> Train AI Model
+                        </button>
+                        <button id="load-pretrained" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Load Pre-trained
+                        </button>
+                        <button id="export-model" class="btn btn-info">
+                            <i class="fas fa-file-export"></i> Export Model
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="training-chart">
+                    <canvas id="training-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Workload Generator -->
+            <div class="workload-section">
+                <h3><i class="fas fa-cogs"></i> Workload Generator</h3>
+                <div class="workload-controls">
+                    <div class="workload-type-selector">
+                        <label>Workload Type:</label>
+                        <select id="workload-type" class="workload-select">
+                            <option value="cpu-intensive">CPU Intensive</option>
+                            <option value="io-intensive">I/O Intensive</option>
+                            <option value="mixed">Mixed Workload</option>
+                            <option value="bursty">Bursty Arrivals</option>
+                            <option value="real-time">Real-time Critical</option>
+                        </select>
+                    </div>
+                    
+                    <div class="workload-params">
+                        <div class="param">
+                            <label>Process Count:</label>
+                            <input type="range" id="process-count" min="3" max="20" value="8">
+                            <span id="process-count-value">8</span>
+                        </div>
+                        <div class="param">
+                            <label>Complexity:</label>
+                            <input type="range" id="complexity" min="1" max="10" value="5">
+                            <span id="complexity-value">5</span>
+                        </div>
+                    </div>
+                    
+                    <button id="generate-workload" class="btn btn-primary">
+                        <i class="fas fa-random"></i> Generate Workload
+                    </button>
+                </div>
+                
+                <div id="workload-preview" class="workload-preview">
+                    <!-- Workload preview will appear here -->
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div class="recommendations-section">
+                <h3><i class="fas fa-robot"></i> AI Recommendations</h3>
+                <div id="ai-recommendations" class="ai-recommendations">
+                    <div class="recommendation-card best">
+                        <div class="rank">#1</div>
+                        <div class="algorithm-name">Round Robin</div>
+                        <div class="confidence">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: 92%"></div>
+                            </div>
+                            <span>92% Confidence</span>
+                        </div>
+                        <div class="explanation">
+                            Best for this interactive workload with short processes
+                        </div>
+                        <div class="expected-metrics">
+                            <div class="metric">
+                                <span>Expected Waiting:</span>
+                                <strong>3.2 ms</strong>
+                            </div>
+                            <div class="metric">
+                                <span>Expected Response:</span>
+                                <strong>1.5 ms</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live AI Decision Making -->
+            <div class="decision-section">
+                <h3><i class="fas fa-brain"></i> Live AI Decision Making</h3>
+                <div class="decision-process">
+                    <div class="decision-step active">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Analyze Workload</h4>
+                            <p>Extract features from process set</p>
+                            <div class="features-display">
+                                <span>Avg Burst: 8.2</span>
+                                <span>Std Dev: 3.4</span>
+                                <span>Arrival Spread: 2.1</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="decision-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Evaluate Algorithms</h4>
+                            <p>Calculate Q-values for each algorithm</p>
+                            <div class="q-values">
+                                <div class="q-value">FCFS: 0.42</div>
+                                <div class="q-value">SJF: 0.78</div>
+                                <div class="q-value">RR: 0.92</div>
+                                <div class="q-value">Priority: 0.61</div>
+                                <div class="q-value">SRTF: 0.85</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="decision-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Select & Execute</h4>
+                            <p>Choose algorithm with highest Q-value</p>
+                            <div class="decision-result">
+                                <div class="selected-algorithm">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Round Robin Selected</span>
+                                </div>
+                                <button class="btn btn-sm btn-primary">Execute</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="decision-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>Learn & Update</h4>
+                            <p>Update neural network based on results</p>
+                            <div class="learning-update">
+                                <span>Reward: +0.15</span>
+                                <span>Epsilon: 0.24</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithm Comparison -->
+            <div class="comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> AI vs Traditional Algorithms</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Performance Comparison</h4>
+                        <div class="chart-container">
+                            <canvas id="algorithm-comparison-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-card">
+                        <h4>Adaptability Score</h4>
+                        <div class="adaptability-scores">
+                            <div class="score-item">
+                                <span>AI Scheduler:</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 92%"></div>
+                                </div>
+                                <strong>9.2/10</strong>
+                            </div>
+                            <div class="score-item">
+                                <span>Round Robin:</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 78%"></div>
+                                </div>
+                                <strong>7.8/10</strong>
+                            </div>
+                            <div class="score-item">
+                                <span>SJF:</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 82%"></div>
+                                </div>
+                                <strong>8.2/10</strong>
+                            </div>
+                            <div class="score-item">
+                                <span>SRTF:</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: 88%"></

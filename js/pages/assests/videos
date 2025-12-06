@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff0080 0%, #ff8c00 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            font-family: 'Arial', sans-serif;
+        }
+        .video-placeholder {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+            width: 80%;
+            max-width: 800px;
+        }
+        .ai-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: ai-bounce 2s infinite;
+        }
+        @keyframes ai-bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); }
+            75% { transform: translateY(-5px) rotate(-5deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-placeholder">
+        <div class="ai-icon">🤖</div>
+        <h1>AI Reinforcement Learning Training</h1>
+        <p>Watch our AI learn optimal scheduling through trial and error.</p>
+        <p><strong>Duration:</strong> 4:20 minutes</p>
+        <p><strong>AI Features:</strong></p>
+        <ul style="text-align: left; display: inline-block;">
+            <li>Q-learning process visualization</li>
+            <li>Neural network weight updates</li>
+            <li>Reward/punishment system</li>
+            <li>Convergence to optimal policy</li>
+        </ul>
+    </div>
+</body>
+</html>

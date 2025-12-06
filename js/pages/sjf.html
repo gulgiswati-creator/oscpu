@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJF Scheduling - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-stopwatch"></i> Shortest Job First
+            </h1>
+            <div class="algorithm-badge">Non-preemptive</div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="explanation-card">
+                <h3><i class="fas fa-lightbulb"></i> How SJF Works</h3>
+                <p>Executes the process with the smallest burst time first. Minimizes average waiting time but requires accurate burst time estimation.</p>
+                <div class="algorithm-details">
+                    <div class="detail-item">
+                        <i class="fas fa-star"></i>
+                        <strong>Optimal for:</strong> Minimizing waiting time
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Limitation:</strong> Requires burst time knowledge
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-chart-bar"></i>
+                        <strong>Complexity:</strong> O(n²)
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h3><i class="fas fa-edit"></i> Input Processes</h3>
+                <div class="input-controls">
+                    <button id="add-process" class="btn btn-primary" onclick="addProcessInput()">
+                        <i class="fas fa-plus"></i> Add Process
+                    </button>
+                    <button id="generate-balanced" class="btn btn-secondary">
+                        <i class="fas fa-balance-scale"></i> Balanced Workload
+                    </button>
+                    <button id="clear-all" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="process-list" class="process-list">
+                    <!-- Process inputs will be added here -->
+                </div>
+            </div>
+
+            <div class="simulation-controls">
+                <h3><i class="fas fa-play-circle"></i> Simulation Controls</h3>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Animation Speed</label>
+                        <input type="range" id="speed-slider" min="500" max="2000" value="1000">
+                        <span id="speed-value">1.0x</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="show-comparison" checked>
+                            <span>Compare with FCFS</span>
+                        </label>
+                    </div>
+                    <div class="control-buttons">
+                        <button id="simulate" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play"></i> Run SJF Simulation
+                        </button>
+                        <button id="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button id="step-through" class="btn btn-info">
+                            <i class="fas fa-step-forward"></i> Step Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-section">
+                <h3><i class="fas fa-chart-bar"></i> Gantt Chart Visualization</h3>
+                <div class="visualization-grid">
+                    <div class="gantt-container">
+                        <div id="gantt-chart" class="gantt-chart">
+                            <div class="placeholder">
+                                <i class="fas fa-chart-bar fa-3x"></i>
+                                <p>Run simulation to see Gantt chart</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-container">
+                        <div id="timeline" class="timeline">
+                            <div class="timeline-axis"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-section">
+                <h3><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4><i class="fas fa-clock"></i> Avg Waiting Time</h4>
+                        <div id="avg-waiting" class="metric-value">0.00</div>
+                        <div class="metric-change" id="waiting-change">+0.00%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-sync-alt"></i> Avg Turnaround Time</h4>
+                        <div id="avg-turnaround" class="metric-value">0.00</div>
+                        <div class="metric-change" id="turnaround-change">+0.00%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-bolt"></i> Avg Response Time</h4>
+                        <div id="avg-response" class="metric-value">0.00</div>
+                        <div class="metric-change" id="response-change">+0.00%</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-percentage"></i> CPU Utilization</h4>
+                        <div id="cpu-utilization" class="metric-value">0%</div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> Comparison with FCFS</h3>
+                <div class="comparison-chart">
+                    <canvas id="comparison-chart"></canvas>
+                </div>
+                <div class="comparison-stats">
+                    <div class="stat">
+                        <span>Improvement in Waiting Time:</span>
+                        <strong id="improvement-waiting">0.00%</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Improvement in Turnaround Time:</span>
+                        <strong id="improvement-turnaround">0.00%</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="process-table-section">
+                <h3><i class="fas fa-table"></i> Process Details</h3>
+                <div class="table-container">
+                    <table id="process-table">
+                        <thead>
+                            <tr>
+                                <th>Process</th>
+                                <th>Arrival</th>
+                                <th>Burst</th>
+                                <th>Start</th>
+                                <th>Finish</th>
+                                <th>Waiting</th>
+                                <th>Turnaround</th>
+                                <th>Response</th>
+                            </tr>
+                        </thead>
+                        <tbody id="process-results">
+                            <!-- Results will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>SJF Algorithm</h4>
+                    <p>Also known as Shortest Process Next (SPN)</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Use Cases</h4>
+                    <p>Batch processing systems</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Complexity</h4>
+                    <p>O(n²) - Can be optimized with sorting</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/visualizer.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVisualizer();
+            setupSJFPage();
+        });
+
+        function setupSJFPage() {
+            // Add initial processes
+            for (let i = 0; i < 4; i++) {
+                addProcessInput();
+            }
+
+            // Setup event listeners
+            document.getElementById('generate-balanced').addEventListener('click', generateBalancedWorkload);
+            document.getElementById('clear-all').addEventListener('click', clearAllProcesses);
+            document.getElementById('step-through').addEventListener('click', toggleStepMode);
+            document.getElementById('speed-slider').addEventListener('input', updateSpeed);
+        }
+
+        function generateBalancedWorkload() {
+            clearAllProcesses();
+            const processes = [
+                {arrival: 0, burst: 8},
+                {arrival: 1, burst: 4},
+                {arrival: 2, burst: 9},
+                {arrival: 3, burst: 5}
+            ];
+            
+            processes.forEach((p, i) => {
+                addProcessInput();
+                const items = document.querySelectorAll('.process-item');
+                const lastItem = items[items.length - 1];
+                lastItem.querySelector('.arrival-time').value = p.arrival;
+                lastItem.querySelector('.burst-time').value = p.burst;
+            });
+        }
+
+        function clearAllProcesses() {
+            const processList = document.getElementById('process-list');
+            processList.innerHTML = '';
+            processCount = 0;
+        }
+
+        function toggleStepMode() {
+            const btn = document.getElementById('step-through');
+            const isActive = btn.classList.contains('active');
+            
+            if (isActive) {
+                btn.classList.remove('active');
+                btn.innerHTML = '<i class="fas fa-step-forward"></i> Step Mode';
+            } else {
+                btn.classList.add('active');
+                btn.innerHTML = '<i class="fas fa-pause"></i> Step Mode Active';
+            }
+        }
+
+        function updateSpeed(e) {
+            const value = e.target.value;
+            const speedValue = document.getElementById('speed-value');
+            const speed = 2000 - value + 500;
+            animationSpeed = speed;
+            speedValue.textContent = ${(2000 / speed).toFixed(1)}x;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FCFS Scheduling - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-sort-amount-down"></i> First Come First Serve
+            </h1>
+            <div class="algorithm-badge">Non-preemptive</div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="explanation-card">
+                <h3><i class="fas fa-lightbulb"></i> How FCFS Works</h3>
+                <p>FCFS is the simplest CPU scheduling algorithm. Processes are executed in the order they arrive in the ready queue.</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i> Simple to implement
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-times-circle"></i> Can cause convoy effect
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-clock"></i> High waiting time for short processes
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h3><i class="fas fa-edit"></i> Input Processes</h3>
+                <div class="input-controls">
+                    <button id="add-process" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Process
+                    </button>
+                    <button id="random-processes" class="btn btn-secondary">
+                        <i class="fas fa-random"></i> Generate Random
+                    </button>
+                    <button id="clear-all" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="process-list" class="process-list">
+                    <!-- Process inputs will be added here -->
+                </div>
+            </div>
+
+            <div class="simulation-controls">
+                <h3><i class="fas fa-play-circle"></i> Simulation</h3>
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox" id="animate-checkbox" checked>
+                        <span>Animate Simulation</span>
+                    </label>
+                    <button id="simulate" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play"></i> Run FCFS Simulation
+                    </button>
+                    <button id="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="visualization-container">
+                <h3><i class="fas fa-chart-bar"></i> Gantt Chart</h3>
+                <div id="gantt-chart" class="gantt-chart">
+                    <!-- Gantt chart will be displayed here -->
+                </div>
+                <div id="gantt-animation" class="gantt-animation">
+                    <!-- Animated Gantt chart will be displayed here -->
+                </div>
+            </div>
+
+            <div class="metrics-section">
+                <h3><i class="fas fa-chart-line"></i> Performance Metrics</h3>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Avg Waiting Time</h4>
+                        <div id="avg-waiting" class="metric-value">0.00</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Avg Turnaround Time</h4>

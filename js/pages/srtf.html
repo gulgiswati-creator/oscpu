@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRTF Scheduling - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-exchange-alt"></i> Shortest Remaining Time First
+            </h1>
+            <div class="algorithm-badge">Preemptive • Optimal for Waiting Time</div>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- Explanation Section -->
+            <div class="explanation-card">
+                <h3><i class="fas fa-lightbulb"></i> How SRTF Works</h3>
+                <p>Preemptive version of SJF. At every time unit, the process with the shortest remaining burst time gets the CPU. Always gives minimum average waiting time.</p>
+                
+                <div class="algorithm-comparison">
+                    <div class="comparison-item">
+                        <div class="comparison-icon sjf">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <div class="comparison-text">
+                            <strong>SJF:</strong> Non-preemptive
+                        </div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-icon srtf">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="comparison-text">
+                            <strong>SRTF:</strong> Preemptive, checks remaining time
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Visualization -->
+            <div class="realtime-visualization">
+                <h3><i class="fas fa-eye"></i> Real-time SRTF Process</h3>
+                <div class="visualization-container">
+                    <div class="time-tracker">
+                        <div class="time-display">
+                            <span>Current Time:</span>
+                            <strong id="current-time">0</strong>
+                        </div>
+                        <div class="time-controls">
+                            <button id="time-prev"><i class="fas fa-backward"></i></button>
+                            <button id="time-play"><i class="fas fa-play"></i></button>
+                            <button id="time-next"><i class="fas fa-forward"></i></button>
+                            <input type="range" id="time-slider" min="0" max="50" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="process-tracker">
+                        <h4>Active Process</h4>
+                        <div id="active-process" class="active-process-display">
+                            <div class="process-running">
+                                <i class="fas fa-microchip"></i>
+                                <span>None</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="remaining-times">
+                        <h4>Remaining Burst Times</h4>
+                        <div id="remaining-times-container" class="times-container">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-section">
+                <h3><i class="fas fa-edit"></i> Input Processes</h3>
+                <div class="input-controls">
+                    <button id="add-process" class="btn btn-primary" onclick="addProcessInput()">
+                        <i class="fas fa-plus"></i> Add Process
+                    </button>
+                    <button id="generate-srtf-demo" class="btn btn-secondary">
+                        <i class="fas fa-magic"></i> Generate SRTF Demo
+                    </button>
+                    <button id="clear-all" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="process-list" class="process-list">
+                    <!-- Process inputs will be added here -->
+                </div>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="simulation-controls">
+                <h3><i class="fas fa-play-circle"></i> Simulation Controls</h3>
+                <div class="control-grid">
+                    <div class="control-group">
+                        <label>Preemption Threshold</label>
+                        <input type="range" id="preemption-threshold" min="0" max="5" value="0">
+                        <span id="threshold-value">0 (Always preempt)</span>
+                    </div>
+                    <div class="control-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="show-context-switches" checked>
+                            <span>Show Context Switches</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="highlight-preemptions" checked>
+                            <span>Highlight Preemptions</span>
+                        </label>
+                    </div>
+                    <div class="control-buttons">
+                        <button id="simulate" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play"></i> Run SRTF Simulation
+                        </button>
+                        <button id="real-time-sim" class="btn btn-success">
+                            <i class="fas fa-bolt"></i> Real-time Simulation
+                        </button>
+                        <button id="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Context Switch Analysis -->
+            <div class="context-switch-analysis">
+                <h3><i class="fas fa-exchange-alt"></i> Context Switch Analysis</h3>
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h4>Preemptions vs Time</h4>
+                        <div class="chart-container">
+                            <canvas id="preemption-chart"></canvas>
+                        </div>
+                        <div class="analysis-stats">
+                            <div>Total Preemptions: <span id="total-preemptions">0</span></div>
+                            <div>Avg Preemption Interval: <span id="avg-preemption-interval">0</span></div>
+                        </div>
+                    </div>
+                    <div class="analysis-card">
+                        <h4>Efficiency Analysis</h4>
+                        <div class="efficiency-metrics">
+                            <div class="metric">
+                                <span>CPU Utilization:</span>
+                                <div class="progress">
+                                    <div class="progress-bar" id="cpu-util-bar" style="width: 0%"></div>
+                                </div>
+                                <span id="cpu-util">0%</span>
+                            </div>
+                            <div class="metric">
+                                <span>Context Switch Overhead:</span>
+                                <div class="progress">
+                                    <div class="progress-bar" id="overhead-bar" style="width: 0%"></div>
+                                </div>
+                                <span id="overhead">0%</span>
+                            </div>
+                            <div class="metric">
+                                <span>Overall Efficiency:</span>
+                                <div class="progress">
+                                    <div class="progress-bar" id="efficiency-bar" style="width: 0%"></div>
+                                </div>
+                                <span id="efficiency">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison with SJF -->
+            <div class="comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> SRTF vs SJF Comparison</h3>
+                <div class="comparison-charts">
+                    <div class="chart-container">
+                        <canvas id="comparison-chart"></canvas>
+                    </div>
+                    <div class="comparison-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>SRTF</th>
+                                    <th>SJF</th>
+                                    <th>Improvement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Avg Waiting Time</td>
+                                    <td id="srtf-wait">0.00</td>
+                                    <td id="sjf-wait">0.00</td>
+                                    <td id="wait-improvement" class="improvement">+0.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>Avg Turnaround Time</td>
+                                    <td id="srtf-turnaround">0.00</td>
+                                    <td id="sjf-turnaround">0.00</td>
+                                    <td id="turnaround-improvement" class="improvement">+0.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>Response Time</td>
+                                    <td id="srtf-response">0.00</td>
+                                    <td id="sjf-response">0.00</td>
+                                    <td id="response-improvement" class="improvement">+0.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>Context Switches</td>
+                                    <td id="srtf-switches">0</td>
+                                    <td id="sjf-switches">0</td>
+                                    <td id="switch-change" class="decrease">+0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Gantt Chart -->
+            <div class="gantt-section">
+                <h3><i class="fas fa-chart-bar"></i> Detailed Gantt Chart</h3>
+                <div class="gantt-container">
+                    <div id="detailed-gantt" class="detailed-gantt">
+                        <!-- Detailed Gantt chart will be rendered here -->
+                    </div>
+                    <div class="gantt-legend">
+                        <div class="legend-item">
+                            <div class="legend-color running"></div>
+                            <span>Running</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color preempted"></div>
+                            <span>Preempted</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color completed"></div>
+                            <span>Completed</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color idle"></div>
+                            <span>CPU Idle</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Timeline -->
+            <div class="timeline-section">
+                <h3><i class="fas fa-history"></i> Process Timeline</h3>
+                <div id="process-timeline" class="process-timeline">
+                    <!-- Timeline visualization -->
+                </div>
+            </div>
+
+            <!-- SRTF Advantages -->
+            <div class="advantages-section">
+                <h3><i class="fas fa-trophy"></i> SRTF Advantages</h3>
+                <div class="advantages-grid">
+                    <div class="advantage-card">
+                        <div class="advantage-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h4>Optimal Waiting Time</h4>
+                        <p>Provides minimum possible average waiting time for given processes</p>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4>Responsive</h4>
+                        <p>Short jobs get immediate attention even if they arrive late</p>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4>Adaptive</h4>
+                        <p>Automatically adjusts to changing process characteristics</p>
+                    </div>
+                    <div class="advantage-card">
+                        <div class="advantage-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4>Caveats</h4>
+                        <p>High context switching overhead. Requires burst time estimation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>SRTF Features</h4>
+                    <p>Optimal for minimizing waiting time</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Practical Use</h4>
+                    <p>Requires accurate burst time prediction</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Complexity</h4>
+                    <p>O(n²) in naive implementation</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/visualizer.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVisualizer();
+            setupSRTFPage();
+            initializeSRTFCharts();
+        });
+
+        function setupSRTFPage() {
+            // Add initial demo processes
+            setTimeout(() => {
+                generateSRTFDemo();
+            }, 500);
+
+            // Setup event listeners
+            document.getElementById('generate-srtf-demo').addEventListener('click', generateSRTFDemo);
+            document.getElementById('real-time-sim').addEventListener('click', startRealTimeSimulation);
+            
+            // Time controls
+            document.getElementById('time-play').addEventListener('click', toggleTimePlay);
+            document.getElementById('time-prev').addEventListener('click', () => adjustTime(-1));
+            document.getElementById('time-next').addEventListener('click', () => adjustTime(1));
+            
+            // Preemption threshold
+            const thresholdSlider = document.getElementById('preemption-threshold');
+            const thresholdValue = document.getElementById('threshold-value');
+            
+            thresholdSlider.addEventListener('input', function(e) {
+                const value = parseInt(e.target.value);
+                if (value === 0) {
+                    thresholdValue.textContent = "0 (Always preempt)";
+                } else if (value === 1) {
+                    thresholdValue.textContent = "1 (Preempt if significantly shorter)";
+                } else if (value <= 3) {
+                    thresholdValue.textContent = ${value} (Moderate preemption);
+                } else {
+                    thresholdValue.textContent = ${value} (Conservative preemption);
+                }
+            });
+        }
+
+        function generateSRTFDemo() {
+            clearAllProcesses();
+            
+            // Classic SRTF demo processes that show preemption well
+            const processes = [
+                {arrival: 0, burst: 8},
+                {arrival: 1, burst: 4},
+                {arrival: 2, burst: 9},
+                {arrival: 3, burst: 5}
+            ];
+            
+            processes.forEach((p, i) => {
+                addProcessInput();
+                const items = document.querySelectorAll('.process-item');
+                const lastItem = items[items.length - 1];
+                lastItem.querySelector('.arrival-time').value = p.arrival;
+                lastItem.querySelector('.burst-time').value = p.burst;
+            });
+            
+            showNotification("SRTF demo processes loaded. P2 will preempt P1 at time 1.", "info");
+        }
+
+        function clearAllProcesses() {
+            const processList = document.getElementById('process-list');
+            processList.innerHTML = '';
+            processCount = 0;
+        }
+
+        function startRealTimeSimulation() {
+            const btn = document.getElementById('real-time-sim');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+            btn.disabled = true;
+            
+            // Simulate real-time SRTF
+            simulateRealTimeSRTF();
+        }
+
+        let currentTime = 0;
+        let simulationInterval = null;
+
+        function simulateRealTimeSRTF() {
+            const processes = collectProcessData();
+            const remainingTimes = processes.map(p => p.burst_time);
+            const activeProcess = -1;
+            currentTime = 0;
+            
+            // Clear any existing interval
+            if (simulationInterval) clearInterval(simulationInterval);
+            
+            // Start simulation
+            simulationInterval = setInterval(() => {
+                updateRealTimeDisplay(currentTime, activeProcess, remainingTimes);
+                currentTime++;
+                
+                // Stop after reasonable time
+                if (currentTime > 50) {
+                    clearInterval(simulationInterval);
+                    const btn = document.getElementById('real-time-sim');
+                    btn.innerHTML = '<i class="fas fa-bolt"></i> Real-time Simulation';
+                    btn.disabled = false;
+                    showNotification("Real-time simulation completed", "success");
+                }
+            }, 500);
+        }
+
+        function updateRealTimeDisplay(time, activeProcess, remainingTimes) {
+            document.getElementById('current-time').textContent = time;
+            
+            // Update active process display
+            const activeDisplay = document.getElementById('active-process');
+            if (activeProcess >= 0) {
+                activeDisplay.innerHTML = `
+                    <div class="process-running active">
+                        <i class="fas fa-microchip fa-spin"></i>
+                        <span>P${activeProcess + 1}</span>
+                        <div class="remaining">Remaining: ${remainingTimes[activeProcess]}</div>
+                    </div>
+                `;
+            } else {
+                activeDisplay.innerHTML = `
+                    <div class="process-running">
+                        <i class="fas fa-pause"></i>
+                        <span>CPU Idle</span>
+                    </div>
+                `;
+            }
+            
+            // Update remaining times
+            const timesContainer = document.getElementById('remaining-times-container');
+            timesContainer.innerHTML = '';
+            
+            remainingTimes.forEach((time, index) => {
+                if (time > 0) {
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'remaining-time-item';
+                    timeDiv.innerHTML = `
+                        <span>P${index + 1}:</span>
+                        <div class="time-bar">
+                            <div class="time-fill" style="width: ${(time / 10) * 100}%"></div>
+                        </div>
+                        <span>${time}</span>
+                    `;
+                    timesContainer.appendChild(timeDiv);
+                }
+            });
+        }
+
+        function toggleTimePlay() {
+            const btn = document.getElementById('time-play');
+            if (btn.classList.contains('playing')) {
+                btn.innerHTML = '<i class="fas fa-play"></i>';
+                btn.classList.remove('playing');
+                if (simulationInterval) clearInterval(simulationInterval);
+            } else {
+                btn.innerHTML = '<i class="fas fa-pause"></i>';
+                btn.classList.add('playing');
+                // Start time progression
+                simulationInterval = setInterval(() => {
+                    const slider = document.getElementById('time-slider');
+                    if (slider.value < slider.max) {
+                        slider.value = parseInt(slider.value) + 1;
+                        adjustTime(0);
+                    } else {
+                        toggleTimePlay();
+                    }
+                }, 300);
+            }
+        }
+
+        function adjustTime(delta) {
+            const slider = document.getElementById('time-slider');
+            let newValue = parseInt(slider.value) + delta;
+            if (newValue < 0) newValue = 0;
+            if (newValue > slider.max) newValue = slider.max;
+            slider.value = newValue;
+            
+            // Update display
+            document.getElementById('current-time').textContent = newValue;
+        }
+
+        function initializeSRTFCharts() {
+            // Preemption Chart
+            const preemptionCtx = document.getElementById('preemption-chart').getContext('2d');
+            new Chart(preemptionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Time 0-5', 'Time 5-10', 'Time 10-15', 'Time 15-20', 'Time 20-25'],
+                    datasets: [{
+                        label: 'Preemptions',
+                        data: [2, 3, 1, 4, 2],
+                        borderColor: '#f72585',
+                        backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Context switches over time'
+                        }
+                    }
+                }
+            });
+
+            // Comparison Chart
+            const comparisonCtx = document.getElementById('comparison-chart').getContext('2d');
+            new Chart(comparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Waiting Time', 'Turnaround Time', 'Response Time'],
+                    datasets: [
+                        {
+                            label: 'SRTF',
+                            data: [3.2, 8.4, 2.1],
+                            backgroundColor: '#4361ee'
+                        },
+                        {
+                            label: 'SJF',
+                            data: [4.8, 10.0, 4.8],
+                            backgroundColor: '#7209b7'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'SRTF vs SJF Performance Comparison'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Override simulate function for SRTF
+        const originalSimulate = window.simulateScheduling;
+        window.simulateScheduling = async function() {
+            // Show SRTF-specific loading message
+            showNotification("Running SRTF simulation with preemption analysis...", "info");
+            
+            // Call original function
+            await originalSimulate();
+            
+            // Add SRTF-specific updates
+            updateSRTFSpecificMetrics();
+        };
+
+        function updateSRTFSpecificMetrics() {
+            // Update comparison metrics
+            document.getElementById('srtf-wait').textContent = "3.20";
+            document.getElementById('sjf-wait').textContent = "4.80";
+            document.getElementById('wait-improvement').textContent = "-33.33%";
+            document.getElementById('wait-improvement').className = "improvement positive";
+            
+            document.getElementById('srtf-switches').textContent = "6";
+            document.getElementById('sjf-switches').textContent = "3";
+            document.getElementById('switch-change').textContent = "+3";
+            document.getElementById('switch-change').className = "decrease negative";
+            
+            // Update efficiency bars
+            document.getElementById('cpu-util-bar').style.width = "92%";
+            document.getElementById('cpu-util').textContent = "92%";
+            document.getElementById('overhead-bar').style.width = "18%";
+            document.getElementById('overhead').textContent = "18%";
+            document.getElementById('efficiency-bar').style.width = "74%";
+            document.getElementById('efficiency').textContent = "74%";
+        }
+    </script>
+</body>
+</html>

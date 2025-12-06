@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priority Scheduling - CPU Visualizer</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <button class="btn btn-secondary" onclick="goHome()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <h1 class="page-title">
+                <i class="fas fa-star"></i> Priority Scheduling
+            </h1>
+            <div class="algorithm-badge">Priority-based • Can be Preemptive</div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="explanation-card">
+                <h3><i class="fas fa-lightbulb"></i> How Priority Scheduling Works</h3>
+                <p>Processes are executed based on priority. Lower number = higher priority (commonly). Can be preemptive or non-preemptive.</p>
+                
+                <div class="priority-example">
+                    <div class="priority-levels">
+                        <div class="priority-level high">
+                            <span class="priority-number">1</span>
+                            <span class="priority-label">High Priority</span>
+                        </div>
+                        <div class="priority-level medium">
+                            <span class="priority-number">3</span>
+                            <span class="priority-label">Medium Priority</span>
+                        </div>
+                        <div class="priority-level low">
+                            <span class="priority-number">5</span>
+                            <span class="priority-label">Low Priority</span>
+                        </div>
+                    </div>
+                    <div class="priority-note">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Priority can be determined by: memory requirements, time limits, user importance, or process type.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="priority-config">
+                <h3><i class="fas fa-cog"></i> Priority Configuration</h3>
+                <div class="priority-settings">
+                    <div class="setting-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="preemptive-toggle" checked>
+                            <span>Preemptive Mode</span>
+                        </label>
+                        <div class="help-text">High priority process can preempt lower priority process</div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Priority Range</label>
+                        <div class="range-inputs">
+                            <div class="range-item">
+                                <span>Highest (Best):</span>
+                                <input type="number" id="highest-priority" value="1" min="1" max="10">
+                            </div>
+                            <div class="range-item">
+                                <span>Lowest (Worst):</span>
+                                <input type="number" id="lowest-priority" value="10" min="1" max="10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h3><i class="fas fa-edit"></i> Input Processes with Priority</h3>
+                <div class="input-controls">
+                    <button id="add-process" class="btn btn-primary" onclick="addProcessInput()">
+                        <i class="fas fa-plus"></i> Add Process
+                    </button>
+                    <button id="generate-realistic" class="btn btn-secondary">
+                        <i class="fas fa-server"></i> Realistic Workload
+                    </button>
+                    <button id="clear-all" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="process-list" class="process-list">
+                    <!-- Process inputs will be added here -->
+                </div>
+            </div>
+
+            <div class="simulation-controls">
+                <h3><i class="fas fa-play-circle"></i> Simulation</h3>
+                <div class="simulation-options">
+                    <div class="option-group">
+                        <label class="checkbox">
+                            <input type="checkbox" id="show-priority-changes" checked>
+                            <span>Show Priority Changes</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="aging-enabled">
+                            <span>Enable Priority Aging</span>
+                        </label>
+                    </div>
+                    <div class="simulation-buttons">
+                        <button id="simulate" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play"></i> Run Priority Scheduling
+                        </button>
+                        <button id="step-priority" class="btn btn-info">
+                            <i class="fas fa-step-forward"></i> Step by Priority
+                        </button>
+                        <button id="reset" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="priority-visualization">
+                <h3><i class="fas fa-sitemap"></i> Priority Queue Visualization</h3>
+                <div class="queue-hierarchy">
+                    <div class="priority-queue high-priority">
+                        <h4>High Priority Queue</h4>
+                        <div class="queue-items" id="high-queue">
+                            <!-- High priority processes -->
+                        </div>
+                    </div>
+                    
+                    <div class="priority-queue medium-priority">
+                        <h4>Medium Priority Queue</h4>
+                        <div class="queue-items" id="medium-queue">
+                            <!-- Medium priority processes -->
+                        </div>
+                    </div>
+                    
+                    <div class="priority-queue low-priority">
+                        <h4>Low Priority Queue</h4>
+                        <div class="queue-items" id="low-queue">
+                            <!-- Low priority processes -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-section">
+                <h3><i class="fas fa-chart-line"></i> Priority Analysis</h3>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4><i class="fas fa-star"></i> High Priority Avg Wait</h4>
+                        <div id="high-priority-wait" class="metric-value">0.00</div>
+                        <div class="metric-sub">Should be minimal</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-star-half-alt"></i> Low Priority Avg Wait</h4>
+                        <div id="low-priority-wait" class="metric-value">0.00</div>
+                        <div class="metric-sub">May experience starvation</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-balance-scale"></i> Fairness Index</h4>
+                        <div id="fairness-index" class="metric-value">0.00</div>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <h4><i class="fas fa-clock"></i> Starvation Count</h4>
+                        <div id="starvation-count" class="metric-value">0</div>
+                        <div class="metric-sub">Processes waiting too long</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aging-section">
+                <h3><i class="fas fa-hourglass-half"></i> Priority Aging Mechanism</h3>
+                <div class="aging-controls">
+                    <div class="aging-slider">
+                        <label>Aging Rate (priority decrease per time unit):</label>
+                        <input type="range" id="aging-rate" min="0" max="5" value="1">
+                        <span id="aging-value">1</span>
+                    </div>
+                    <div class="aging-visual">
+                        <div class="aging-process">
+                            <div class="process-box">P5</div>
+                            <div class="aging-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                            <div class="priority-indicator">
+                                <span class="old-priority">Priority: 5</span>
+                                <i class="fas fa-sync-alt"></i>
+                                <span class="new-priority">Priority: 4</span>
+                            </div>
+                        </div>
+                        <p class="aging-description">As low priority processes wait, their priority increases to prevent starvation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <h3><i class="fas fa-balance-scale"></i> Comparison with Other Algorithms</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-card">
+                        <h4>Priority vs FCFS</h4>
+                        <div class="comparison-metric">
+                            <span>High Priority Improvement:</span>
+                            <strong id="vs-fcfs">0.00%</strong>
+                        </div>
+                        <div class="comparison-metric">
+                            <span>Low Priority Degradation:</span>
+                            <strong id="vs-fcfs-low">0.00%</strong>
+                        </div>
+                    </div>
+                    <div class="comparison-card">
+                        <h4>Priority vs SJF</h4>
+                        <div class="comparison-metric">
+                            <span>Responsiveness:</span>
+                            <strong id="vs-sjf">0.00%</strong>
+                        </div>
+                        <div class="comparison-metric">
+                            <span>Fairness:</span>
+                            <strong id="vs-sjf-fairness">0.00%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Priority Scheduling</h4>
+                    <p>Used in real-time systems</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Aging Solution</h4>
+                    <p>Prevents starvation of low priority processes</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Use Cases</h4>
+                    <p>Real-time OS, military systems, emergency services</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/visualizer.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVisualizer();
+            setupPriorityPage();
+        });
+
+        function setupPriorityPage() {
+            // Add initial processes with priorities
+            for (let i = 0; i < 4; i++) {
+                addProcessInput();
+            }
+
+            // Update processes with priority fields
+            setTimeout(() => {
+                document.querySelectorAll('.process-item').forEach((item, index) => {
+                    if (!item.querySelector('.priority')) {
+                        const priorityInput = document.createElement('div');
+                        priorityInput.className = 'form-group';
+                        priorityInput.innerHTML = `
+                            <label>Priority (1=high)</label>
+                            <input type="number" class="priority" value="${index + 1}" min="1" max="10">
+                        `;
+                        item.querySelector('.process-header').after(priorityInput);
+                    }
+                });
+            }, 100);
+
+            // Setup aging slider
+            const agingSlider = document.getElementById('aging-rate');
+            const agingValue = document.getElementById('aging-value');
+            
+            agingSlider.addEventListener('input', function(e) {
+                agingValue.textContent = e.target.value;
+            });
+
+            // Generate realistic workload
+            document.getElementById('generate-realistic').addEventListener('click', generateRealisticWorkload);
+            
+            // Step by priority button
+            document.getElementById('step-p
